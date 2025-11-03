@@ -1,29 +1,9 @@
+
 # Project Context
+- Tech stack: JavaScript (Node.js), @google/generative-ai, axios, Vercel.
+- API Configuration: API keys loaded via environment variables (process.env).
+- Conventions: All API calls must include proper error handling (try...catch).
 
-## Общие сведения
-- **Назначение:** Многофункциональный Telegram-бот для взаимодействия с различными моделями ИИ.
-- **Архитектура:** Модульная, с выделенными файлами для каждой интеграции API, конфигурации и логики бота.
-- **Развертывание:** Vercel (исходя из файла vercel.json).
-- **Локализация:** Полная поддержка нескольких языков (файлы в директории locales).
-
-## Стек технологий и зависимости
-- **Язык:** JavaScript (Node.js).
-- **Менеджер пакетов:** pnpm (исходя из файла pnpm-lock.yaml).
-- **Основные библиотеки:** axios (для HTTP-запросов и загрузки файлов), fs (для работы с файловой системой), redis (для управления сессиями или состоянием, исходя из src/redis.js).
-- **Интеграции LLM:**
-    - OpenAI (GPT)
-    - Azure OpenAI
-    - Claude
-    - Groq
-    - Gemini
-
-# Guidelines
-
-## Стиль и Конвенции
-- **Асинхронность:** Все операции ввода/вывода (I/O), включая API-вызовы и работу с файловой системой, должны выполняться с использованием **async/await**.
-- **Обработка ошибок:** Все API-вызовы должны быть обернуты в блоки **try...catch** для корректной обработки сетевых сбоев и ошибок API.
-- **Согласованность API:** Новые интеграции LLM должны следовать паттерну, установленному в файлах `src/*api.js` (например, `src/geminiApi.js`).
-
-## Особенности Бота
-- **Обработка файлов:** Любая функция, связанная с загрузкой/анализом файлов, должна использовать `src/uploadHandler.js` и механизмы получения файлов Telegram (как показано в `downloadFile`).
-- **Локализация:** Все пользовательские сообщения должны использовать систему локализации (модуль `localization.js`).
+# Task/Issue
+The `generateGeminiResponse` function in `src/geminiApi.js` is failing with a 404 Not Found error because it is hardcoding an outdated model name ('gemini-1.5-flash').
+The correct model name to use is 'gemini-2.5-flash'.

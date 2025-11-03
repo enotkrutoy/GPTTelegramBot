@@ -6,7 +6,8 @@ const genAI = new GoogleGenerativeAI(GEMINI_API_KEY, GEMINI_ENDPOINT);
 async function generateGeminiResponse(prompt, conversationHistory, model, maxTokens = 0) {
   try {
     // Для повышения точности при генерации длинных ответов, используем 'gemini-2.5-pro' если maxTokens превышает 500.
-    let effectiveModel = model;
+    // Используем 'gemini-2.5-flash' в качестве запасного варианта, если модель не определена или пуста.
+    let effectiveModel = model || 'gemini-2.5-flash';
     if (maxTokens > 500) {
       effectiveModel = 'gemini-2.5-pro';
     }
