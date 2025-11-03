@@ -84,47 +84,13 @@ async function updateBotCommands(userId) {
   }
 }
 
-async function handleStart(msg) {
-  const chatId = msg.chat.id;
-  const userId = msg.from.id;
-  const userLang = await getUserLanguage(userId);
-  try {
-    await bot.sendMessage(chatId, translate('welcome', userLang, {model: currentModel}), {parse_mode: 'Markdown'});
-    logger.info('Start message sent successfully');
-  } catch (error) {
-    logger.error('Error sending start message:', error);
-  }
-}
+const handleStart = require('./commands/start');
 
-async function handleNew(msg) {
-  const chatId = msg.chat.id;
-  const userId = msg.from.id;
-  const userLang = await getUserLanguage(userId);
-  try {
-    await clearConversationHistory(userId);
-    await bot.sendMessage(chatId, translate('new_conversation', userLang, {model: currentModel}), {parse_mode: 'Markdown'});
-    logger.info('New conversation message sent successfully');
-  } catch (error) {
-    logger.error('Error handling new conversation:', error);
-  }
-}
+const handleNew = require('./commands/new');
 
-async function handleHistory(msg) {
-  const chatId = msg.chat.id;
-  const userId = msg.from.id;
-  const userLang = await getUserLanguage(userId);
-  try {
-    const summarizedHistory = await getSummarizedConversationHistory(userId, currentModel);
-    if (!summarizedHistory) {
-      await bot.sendMessage(chatId, translate('no_history', userLang), {parse_mode: 'Markdown'});
-      return;
-    }
-    await bot.sendMessage(chatId, translate('history_intro', userLang) + summarizedHistory, {parse_mode: 'Markdown'});
-  } catch (error) {
-    logger.error('Error retrieving summarized conversation history:', error);
-    await bot.sendMessage(chatId, translate('error_message', userLang), {parse_mode: 'Markdown'});
-  }
-}
+const handleHistory = require('./commands/history');
+
+
 
 function getAvailableModels() {
   return [
@@ -136,46 +102,7 @@ function getAvailableModels() {
   ];
 }
 
-async function handleHelp(msg) {
-  const chatId = msg.chat.id;
-  const userId = msg.from.id;
-  const userLang = await getUserLanguage(userId);
-  try {
-    const availableModels = getAvailableModels();
-    const helpMessage = translate('help_message', userLang, {
-      models: availableModels.join(', '),
-      current_model: currentModel
-    });
-    await bot.sendMessage(chatId, helpMessage, {parse_mode: 'Markdown'});
-    logger.info('Help message sent successfully');
-  } catch (error) {
-    logger.error('Error sending help message:', error);
-  }
-}
 
-async function handleSwitchModel(msg) {
-  const chatId = msg.chat.id;
-  const userId = msg.from.id;
-  const userLang = await getUserLanguage(userId);
-  const args = msg.text.split(' ');
-  
-  const availableModels = getAvailableModels();
-
-  if (args.length < 2) {
-    await bot.sendMessage(chatId, translate('forgot_model_name', userLang, {available_models: availableModels.join(', ')}), {parse_mode: 'Markdown'});
-    return;
-  }
-
-  const modelName = args[1].trim();
-  
-  if (availableModels.includes(modelName)) {
-    currentModel = modelName;
-    await clearConversationHistory(userId);
-    await bot.sendMessage(chatId, translate('model_switched', userLang, {model: modelName}), {parse_mode: 'Markdown'});
-  } else {
-    await bot.sendMessage(chatId, translate('invalid_model', userLang, {available_models: availableModels.join(', ')}), {parse_mode: 'Markdown'});
-  }
-}
 
 async function handleImageGeneration(msg) {
   const chatId = msg.chat.id;
@@ -483,11 +410,11 @@ async function handleMessage(update) {
       }
 
       if (msg.text === '/start') {
-        await handleStart(msg);
+        await handleStart(bot, msg, userId, userLang, translate, currentModel, logger);
       } else if (msg.text === '/new') {
-        await handleNew(msg);
+        await handleNew(bot, msg, userId, userLang, translate, clearConversationHistory, currentModel, logger);
       } else if (msg.text === '/history') {
-        await handleHistory(msg);
+        await handleHistory(bot, msg, userId, userLang, translate, getSummarizedConversationHistory, currentModel, logger);
       } else if (msg.text === '/help') {
         await handleHelp(msg);
       } else if (msg.text.startsWith('/switchmodel')) {
